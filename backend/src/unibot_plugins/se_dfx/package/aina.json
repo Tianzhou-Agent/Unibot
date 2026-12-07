@@ -1,0 +1,93 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.dfx",
+    "version": "0.1.0",
+    "name": "DFX Design Assistant",
+    "description": "Design for X of a software project: derive DFX requirements from non-functional requirements, assess a 48-item DFX checklist (reliability, availability, performance, scalability, observability, maintainability, testability, deployability), compute availability, capacity and error budgets, define SLOs, run FMEA on failure modes, and publish the DFX scorecard and gate verdict. Not for capturing or prioritizing requirements (use unibot.se.req), and not for release gates, rollout or rollback plans (use unibot.se.rel).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "DFX设计助手",
+        "description": "软件项目的 DFX 设计：从非功能需求派生 DFX 需求，评估 48 项 DFX 检查单（可靠性、可用性、性能、可扩展性、可观测性、可维护性、可测试性、可部署性），计算可用性、容量与错误预算，定义 SLO，对失效模式做 FMEA，并发布 DFX 评分卡与门禁结论。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.dfx/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "add_dfx_requirement": { "effect": "write", "visibility": ["model"] },
+      "list_dfx_items": { "effect": "read", "visibility": ["model"] },
+      "generate_dfx_checklist": { "effect": "read", "visibility": ["model"] },
+      "assess_dfx_checklist": { "effect": "write", "visibility": ["model"] },
+      "calculate_availability": { "effect": "read", "visibility": ["model"] },
+      "plan_capacity": { "effect": "read", "visibility": ["model"] },
+      "calculate_error_budget": { "effect": "read", "visibility": ["model"] },
+      "define_slo": { "effect": "write", "visibility": ["model"] },
+      "add_failure_mode": { "effect": "write", "visibility": ["model"] },
+      "update_failure_mode": { "effect": "write", "visibility": ["model"] },
+      "rank_failure_modes": { "effect": "read", "visibility": ["model"] },
+      "dfx_scorecard": { "effect": "read", "visibility": ["model"] },
+      "render_dfx_report": { "effect": "write", "visibility": ["model"] },
+      "delete_dfx_item": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "reliability-review",
+      "name": "Reliability review",
+      "description": "Use when the user wants to review a design's reliability or availability: failure modes and FMEA, composite availability, SLOs and error budgets.",
+      "path": "skills/reliability-review",
+      "tools": [
+        "list_dfx_items",
+        "add_failure_mode",
+        "update_failure_mode",
+        "rank_failure_modes",
+        "calculate_availability",
+        "calculate_error_budget",
+        "define_slo"
+      ]
+    },
+    {
+      "id": "capacity-planning",
+      "name": "Capacity planning",
+      "description": "Use when the user wants to size instances for a load, plan headroom and growth, or check that a capacity or availability target is feasible.",
+      "path": "skills/capacity-planning",
+      "tools": [
+        "plan_capacity",
+        "calculate_availability",
+        "calculate_error_budget",
+        "add_dfx_requirement",
+        "list_dfx_items"
+      ]
+    },
+    {
+      "id": "dfx-assessment",
+      "name": "DFX assessment",
+      "description": "Use when the user wants a DFX (design for X) review of a project: derive DFX requirements, assess the DFX checklist, and produce the scorecard, gate verdict and report.",
+      "path": "skills/dfx-assessment",
+      "tools": [
+        "add_dfx_requirement",
+        "list_dfx_items",
+        "generate_dfx_checklist",
+        "assess_dfx_checklist",
+        "dfx_scorecard",
+        "render_dfx_report",
+        "delete_dfx_item"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read the project's requirements and DFX document under se/<project>/." },
+    { "scope": "documents.write", "reason": "Save the DFX document and DFX report under se/<project>/dfx/." }
+  ]
+}

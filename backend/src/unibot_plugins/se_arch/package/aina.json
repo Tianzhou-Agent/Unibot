@@ -1,0 +1,79 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.arch",
+    "version": "0.1.0",
+    "name": "Architecture Designer",
+    "description": "Software architecture design for a project: register components and their dependencies, analyze the dependency graph (cycles, fan-in, fan-out, instability), check layer rules, allocate requirements to components, record the ATAM quality attribute utility tree, score options with a weighted decision matrix and sensitivity analysis, keep Architecture Decision Records and their supersede chain, and render Mermaid C4 diagrams. Not for capturing requirements (use unibot.se.req), DFX checklists, SLOs or failure modes (use unibot.se.dfx), API contracts (use unibot.se.api), threat models (use unibot.se.sec), or writing code (use unibot.se.code).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "架构设计助手",
+        "description": "软件项目的架构设计：登记组件及其依赖，分析依赖图（循环依赖、扇入、扇出、不稳定度），检查分层规则，将需求分配到组件，记录 ATAM 质量属性效用树，用加权决策矩阵与敏感性分析比较方案，维护架构决策记录（ADR）及其替代链，并生成 Mermaid C4 架构图。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.arch/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "add_component": { "effect": "write", "visibility": ["model"] },
+      "add_dependency": { "effect": "write", "visibility": ["model"] },
+      "analyze_dependencies": { "effect": "read", "visibility": ["model"] },
+      "check_layer_rules": { "effect": "read", "visibility": ["model"] },
+      "allocate_requirements": { "effect": "write", "visibility": ["model"] },
+      "list_architecture": { "effect": "read", "visibility": ["model"] },
+      "create_utility_tree": { "effect": "write", "visibility": ["model"] },
+      "evaluate_options": { "effect": "write", "visibility": ["model"] },
+      "create_adr": { "effect": "write", "visibility": ["model"] },
+      "supersede_adr": { "effect": "write", "visibility": ["model"] },
+      "list_adrs": { "effect": "read", "visibility": ["model"] },
+      "render_c4_diagram": { "effect": "write", "visibility": ["model"] },
+      "remove_component": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "design-architecture",
+      "name": "Design architecture",
+      "description": "Use when the user wants to design or review a system's architecture: components and dependencies, cycles and instability, layer rules, allocating requirements to components, and C4 diagrams.",
+      "path": "skills/design-architecture",
+      "tools": [
+        "add_component",
+        "add_dependency",
+        "analyze_dependencies",
+        "check_layer_rules",
+        "allocate_requirements",
+        "list_architecture",
+        "render_c4_diagram",
+        "remove_component"
+      ]
+    },
+    {
+      "id": "decision-records",
+      "name": "Decision records",
+      "description": "Use when the user wants to make or record an architecture decision: quality attribute utility tree, weighted option comparison with sensitivity analysis, and Architecture Decision Records (create, supersede, list).",
+      "path": "skills/decision-records",
+      "tools": [
+        "create_utility_tree",
+        "evaluate_options",
+        "create_adr",
+        "supersede_adr",
+        "list_adrs",
+        "list_architecture"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read the project's requirements, DFX items and architecture under se/<project>/." },
+    { "scope": "documents.write", "reason": "Save the architecture, ADRs and diagrams under se/<project>/arch/." }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.dlv",
+    "version": "0.1.0",
+    "name": "Solution Delivery Manager",
+    "description": "Solution delivery and project closure across all ten SE stages: build the full requirements traceability matrix, audit coverage gaps, orphan artifacts, broken and suspect links, analyze the transitive impact of a change, assemble the delivery package with SHA-256 checksums and verify its integrity, record UAT sign-offs, generate the operational handover runbook, capture lessons learned, raise post-delivery change requests, evaluate delivery readiness and archive the project so no SE AINA changes it any more. Not for writing or changing requirements (use unibot.se.req), release gates, rollout or go/no-go decisions (use unibot.se.rel), test design, runs or defects (use unibot.se.test), or task planning and milestones (use unibot.se.plan).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "方案交付助手",
+        "description": "覆盖全部十个软件工程阶段的方案交付与项目收尾：构建完整的需求追溯矩阵，审计覆盖缺口、孤立制品、断链与可疑链接，分析变更的传递影响，以 SHA-256 校验和组装交付包并校验其完整性，记录用户验收测试签字，生成运维交接手册，沉淀经验教训，提出交付后变更请求，评估交付就绪度，并归档项目使所有软件工程助手不再修改它。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.dlv/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "build_trace_matrix": { "effect": "read", "visibility": ["model"] },
+      "audit_trace_gaps": { "effect": "read", "visibility": ["model"] },
+      "analyze_change_impact": { "effect": "read", "visibility": ["model"] },
+      "assemble_delivery_package": { "effect": "write", "visibility": ["model"] },
+      "verify_package_integrity": { "effect": "read", "visibility": ["model"] },
+      "record_uat_signoff": { "effect": "write", "visibility": ["model"] },
+      "generate_handover_runbook": { "effect": "write", "visibility": ["model"] },
+      "add_lesson_learned": { "effect": "write", "visibility": ["model"] },
+      "evaluate_delivery_readiness": { "effect": "read", "visibility": ["model"] },
+      "get_delivery_status": { "effect": "read", "visibility": ["model"] },
+      "raise_change_request": { "effect": "write", "visibility": ["model"] },
+      "archive_project": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "solution-delivery",
+      "name": "Solution delivery",
+      "description": "Use when the user wants to hand a release over: record UAT sign-offs, raise change requests from UAT feedback, generate the operational handover runbook, and assemble and verify the delivery package.",
+      "path": "skills/solution-delivery",
+      "tools": [
+        "get_delivery_status",
+        "record_uat_signoff",
+        "raise_change_request",
+        "generate_handover_runbook",
+        "assemble_delivery_package",
+        "verify_package_integrity"
+      ]
+    },
+    {
+      "id": "traceability-audit",
+      "name": "Traceability audit",
+      "description": "Use when the user asks what traces to what across the project: build the requirements traceability matrix, find coverage gaps, orphans, broken and suspect links, and analyze the impact of changing an artifact.",
+      "path": "skills/traceability-audit",
+      "tools": [
+        "build_trace_matrix",
+        "audit_trace_gaps",
+        "analyze_change_impact"
+      ]
+    },
+    {
+      "id": "project-closure",
+      "name": "Project closure",
+      "description": "Use when the user wants to close or archive a delivered project: evaluate delivery readiness, capture lessons learned, and archive the project so no SE AINA changes it any more.",
+      "path": "skills/project-closure",
+      "tools": [
+        "get_delivery_status",
+        "evaluate_delivery_readiness",
+        "verify_package_integrity",
+        "add_lesson_learned",
+        "archive_project"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read the documents of every SE stage under se/<project>/ to audit traceability and assemble the delivery package." },
+    { "scope": "documents.write", "reason": "Save delivery records under se/<project>/delivery/ and new change requests under se/<project>/feedback/." }
+  ]
+}

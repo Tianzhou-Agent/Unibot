@@ -1,0 +1,81 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.sec",
+    "version": "0.1.0",
+    "name": "Security Analyst",
+    "description": "Security design review and threat modeling for a project: import the data flow diagram from the architecture, define trust boundaries, generate STRIDE-per-element threats from a fixed rule catalog, score threats with exact CVSS v3.1 base scores, scan API specs for exposed personal data and missing authentication, track mitigations with owners and status, propose security requirements as change requests, publish the mitigation coverage gate and write the threat model report. Not for reliability or capacity design (use unibot.se.dfx), architecture components or decisions (use unibot.se.arch), API contract design (use unibot.se.api), code scanning or fixes (use unibot.se.code), or security test execution (use unibot.se.test).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "安全分析助手",
+        "description": "软件项目的安全设计评审与威胁建模：从架构导入数据流图，定义信任边界，按固定规则库逐元素生成 STRIDE 威胁，用 CVSS v3.1 精确计算基础分，扫描接口规范中的个人数据暴露与缺失认证，跟踪缓解措施的负责人与状态，以变更请求形式提出安全需求，发布缓解覆盖率门禁并生成威胁模型报告。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.sec/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "import_dfd_from_arch": { "effect": "write", "visibility": ["model"] },
+      "define_trust_boundary": { "effect": "write", "visibility": ["model"] },
+      "generate_stride_threats": { "effect": "write", "visibility": ["model"] },
+      "add_threat": { "effect": "write", "visibility": ["model"] },
+      "score_cvss": { "effect": "read", "visibility": ["model"] },
+      "add_mitigation": { "effect": "write", "visibility": ["model"] },
+      "update_mitigation_status": { "effect": "write", "visibility": ["model"] },
+      "evaluate_security_gate": { "effect": "read", "visibility": ["model"] },
+      "scan_api_privacy_and_auth": { "effect": "read", "visibility": ["model"] },
+      "list_threats": { "effect": "read", "visibility": ["model"] },
+      "propose_security_requirements": { "effect": "write", "visibility": ["model"] },
+      "export_threat_model_report": { "effect": "write", "visibility": ["model"] },
+      "delete_threat": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "threat-modeling",
+      "name": "Threat modeling",
+      "description": "Use when the user wants a threat model of a system: data flow diagram from the architecture, trust boundaries, STRIDE threats, CVSS scores, and a privacy and authentication scan of the API specs.",
+      "path": "skills/threat-modeling",
+      "tools": [
+        "import_dfd_from_arch",
+        "define_trust_boundary",
+        "generate_stride_threats",
+        "add_threat",
+        "score_cvss",
+        "scan_api_privacy_and_auth",
+        "list_threats",
+        "export_threat_model_report",
+        "delete_threat"
+      ]
+    },
+    {
+      "id": "security-review-gate",
+      "name": "Security review gate",
+      "description": "Use when the user wants to mitigate threats and pass the security gate: plan and track controls, accept risks with a rationale, propose security requirements, and check mitigation coverage for a release.",
+      "path": "skills/security-review-gate",
+      "tools": [
+        "add_mitigation",
+        "update_mitigation_status",
+        "evaluate_security_gate",
+        "propose_security_requirements",
+        "list_threats",
+        "score_cvss",
+        "export_threat_model_report"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read the project's requirements, architecture, API specs and threat model under se/<project>/." },
+    { "scope": "documents.write", "reason": "Save the threat model under se/<project>/sec/ and new change requests under se/<project>/feedback/." }
+  ]
+}

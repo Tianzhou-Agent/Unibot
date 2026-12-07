@@ -1,0 +1,80 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.test",
+    "version": "0.1.0",
+    "name": "Test Engineer",
+    "description": "Test design and test evidence for a project: derive test cases from Given/When/Then acceptance criteria and API contracts, design inputs with boundary value analysis, equivalence partitioning and pairwise combinations, record test runs bound to a build digest, track defects through their lifecycle, measure designed versus verified coverage of requirements, DFX items and security controls, publish the test exit criteria and write the test report. Designed cases never count as passed. Not for writing requirements or acceptance criteria (use unibot.se.req), API contract design (use unibot.se.api), code review or static analysis (use unibot.se.code), threat modeling (use unibot.se.sec), or release decisions (use unibot.se.rel).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "测试设计助手",
+        "description": "软件项目的测试设计与测试证据：从 Given/When/Then 验收标准和接口契约推导测试用例，用边界值分析、等价类划分和成对组合设计输入，记录绑定构建摘要的测试执行，按生命周期跟踪缺陷，度量需求、DFX 条目和安全控制的设计覆盖与验证覆盖，发布测试准出标准并生成测试报告。仅设计的用例绝不算作通过。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.test/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "derive_gwt_cases": { "effect": "write", "visibility": ["model"] },
+      "add_test_case": { "effect": "write", "visibility": ["model"] },
+      "generate_boundary_values": { "effect": "read", "visibility": ["model"] },
+      "generate_pairwise_matrix": { "effect": "read", "visibility": ["model"] },
+      "generate_api_contract_tests": { "effect": "write", "visibility": ["model"] },
+      "coverage_matrix": { "effect": "read", "visibility": ["model"] },
+      "record_test_run": { "effect": "write", "visibility": ["model"] },
+      "report_defect": { "effect": "write", "visibility": ["model"] },
+      "transition_defect": { "effect": "write", "visibility": ["model"] },
+      "evaluate_exit_criteria": { "effect": "read", "visibility": ["model"] },
+      "list_test_artifacts": { "effect": "read", "visibility": ["model"] },
+      "export_test_report": { "effect": "write", "visibility": ["model"] },
+      "delete_test_case": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "test-design",
+      "name": "Test design",
+      "description": "Use when the user wants test cases designed: derive them from acceptance criteria and API contracts, pick input values with boundary values, equivalence classes and pairwise combinations, and cover requirements, DFX items and security controls.",
+      "path": "skills/test-design",
+      "tools": [
+        "derive_gwt_cases",
+        "add_test_case",
+        "generate_boundary_values",
+        "generate_pairwise_matrix",
+        "generate_api_contract_tests",
+        "coverage_matrix",
+        "list_test_artifacts",
+        "delete_test_case"
+      ]
+    },
+    {
+      "id": "test-execution-report",
+      "name": "Test execution and report",
+      "description": "Use when the user reports test results or defects: record runs against a build digest, track defects from open to closed, check the exit criteria for a release and write the test report.",
+      "path": "skills/test-execution-report",
+      "tools": [
+        "record_test_run",
+        "report_defect",
+        "transition_defect",
+        "evaluate_exit_criteria",
+        "coverage_matrix",
+        "list_test_artifacts",
+        "export_test_report"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read the project's requirements, API specs, DFX items, security controls and tests under se/<project>/." },
+    { "scope": "documents.write", "reason": "Save test cases, runs, defects and the test report under se/<project>/test/." }
+  ]
+}

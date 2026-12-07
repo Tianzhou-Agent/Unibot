@@ -1,0 +1,477 @@
+{
+ "version": 1,
+ "description": "STRIDE-per-element rules: processes (S,T,R,I,D,E), data stores (T,R,I,D), external entities (S,R) and data flows (T,I,D).",
+ "rules": [
+  {
+   "id": "PRC-01",
+   "stride": "spoofing",
+   "applies_to": "process",
+   "title": "Caller identity spoofed across a trust boundary",
+   "description": "A caller from a less trusted zone can impersonate a legitimate user or client when requests are not strongly authenticated.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+   "control": "Authenticate every request that crosses the boundary (OAuth2/OIDC tokens or mTLS) and validate issuer, audience and expiry.",
+   "inbound_crossing": true
+  },
+  {
+   "id": "PRC-02",
+   "stride": "spoofing",
+   "applies_to": "process",
+   "title": "Unauthenticated service-to-service calls",
+   "description": "Internal callers are trusted by network location only, so any compromised workload in the zone can call the service.",
+   "cvss_vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+   "control": "Use workload identity for internal calls (mTLS or signed service tokens) and deny unauthenticated traffic by default.",
+   "component_kinds": [
+    "service",
+    "gateway",
+    "worker"
+   ],
+   "has_inbound": true,
+   "inbound_crossing": false
+  },
+  {
+   "id": "PRC-03",
+   "stride": "tampering",
+   "applies_to": "process",
+   "title": "Injection through unvalidated input",
+   "description": "Untrusted input reaches queries, commands or templates and changes their meaning (SQL, NoSQL, OS command or template injection).",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+   "control": "Validate input against an allow-list schema and use parameterized queries and safe APIs for every interpreter.",
+   "component_kinds": [
+    "service",
+    "gateway",
+    "worker"
+   ],
+   "has_inbound": true
+  },
+  {
+   "id": "PRC-04",
+   "stride": "tampering",
+   "applies_to": "process",
+   "title": "Request smuggling or header manipulation at the edge",
+   "description": "Inconsistent parsing between the edge and the backends lets an attacker smuggle requests or forge trusted headers.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:H/A:N",
+   "control": "Normalize and strip forwarded identity headers at the edge, reject ambiguous requests and keep proxies on the same HTTP parser semantics.",
+   "component_kinds": [
+    "gateway"
+   ]
+  },
+  {
+   "id": "PRC-05",
+   "stride": "repudiation",
+   "applies_to": "process",
+   "title": "State changes without an audit trail",
+   "description": "Users or clients can deny having performed a state-changing action because it is not logged with who, what and when.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
+   "control": "Write tamper-evident audit logs of every state change with the authenticated principal, action, target and timestamp.",
+   "component_kinds": [
+    "service",
+    "gateway",
+    "worker"
+   ],
+   "has_inbound": true
+  },
+  {
+   "id": "PRC-06",
+   "stride": "information_disclosure",
+   "applies_to": "process",
+   "title": "Error responses leak internal details",
+   "description": "Stack traces, SQL errors or internal host names in responses help an attacker map the system.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+   "control": "Return generic error bodies (e.g. RFC 9457 Problem Details) to callers and keep details in server-side logs with a correlation id.",
+   "inbound_crossing": true
+  },
+  {
+   "id": "PRC-07",
+   "stride": "information_disclosure",
+   "applies_to": "process",
+   "title": "Secrets exposed in configuration or code",
+   "description": "Credentials, keys or tokens in source code, images or plain environment files can be read by anyone with access to them.",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+   "control": "Keep secrets in a secrets manager, inject them at runtime, rotate them, and scan repositories and images for leaked secrets.",
+   "component_kinds": [
+    "service",
+    "gateway",
+    "worker"
+   ]
+  },
+  {
+   "id": "PRC-08",
+   "stride": "denial_of_service",
+   "applies_to": "process",
+   "title": "Resource exhaustion by unthrottled requests",
+   "description": "Requests from a less trusted zone can exhaust CPU, memory, threads or connections when they are not rate limited.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+   "control": "Apply rate limits and quotas per client, bound request sizes and timeouts, and shed load before resources are exhausted.",
+   "inbound_crossing": true
+  },
+  {
+   "id": "PRC-09",
+   "stride": "denial_of_service",
+   "applies_to": "process",
+   "title": "Cascading failure through synchronous dependencies",
+   "description": "A slow or failing synchronous dependency ties up the caller's resources until the caller fails as well.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+   "control": "Put timeouts, bounded retries with backoff, circuit breakers and bulkheads on every synchronous outbound call.",
+   "component_kinds": [
+    "service",
+    "gateway",
+    "worker"
+   ],
+   "has_outbound": true,
+   "outbound_mode": "sync"
+  },
+  {
+   "id": "PRC-10",
+   "stride": "elevation_of_privilege",
+   "applies_to": "process",
+   "title": "Broken object-level or function-level authorization",
+   "description": "An authenticated caller reaches objects or functions of other users because authorization is not checked per object and action.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+   "control": "Enforce authorization on every request for the specific object and action (deny by default), with tests for cross-tenant access.",
+   "component_kinds": [
+    "service",
+    "gateway"
+   ],
+   "inbound_crossing": true
+  },
+  {
+   "id": "PRC-11",
+   "stride": "elevation_of_privilege",
+   "applies_to": "process",
+   "title": "Over-privileged credentials to data stores",
+   "description": "A compromised process uses broad data store credentials to read or change far more data than its function needs.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+   "control": "Give each process its own least-privilege data store account, limited to the schemas, tables and operations it needs.",
+   "outbound_to": [
+    "data_store"
+   ]
+  },
+  {
+   "id": "PRC-12",
+   "stride": "tampering",
+   "applies_to": "process",
+   "title": "Cross-site scripting in the user interface",
+   "description": "Untrusted data rendered without encoding runs script in other users' browsers.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+   "control": "Encode output by context, use a framework with automatic escaping, and set a strict Content-Security-Policy.",
+   "component_kinds": [
+    "ui"
+   ]
+  },
+  {
+   "id": "PRC-13",
+   "stride": "information_disclosure",
+   "applies_to": "process",
+   "title": "Sensitive data stored in the browser",
+   "description": "Tokens or personal data kept in local storage or caches can be read by scripts or other users of the device.",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+   "control": "Keep tokens in HttpOnly, Secure, SameSite cookies, avoid storing sensitive data client-side, and send Cache-Control: no-store.",
+   "component_kinds": [
+    "ui"
+   ],
+   "min_classification": "confidential"
+  },
+  {
+   "id": "PRC-14",
+   "stride": "spoofing",
+   "applies_to": "process",
+   "title": "Session hijacking or fixation",
+   "description": "Stolen or fixed session identifiers let an attacker act as the victim.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
+   "control": "Rotate session ids at login, bind sessions to secure cookies, expire them, and require re-authentication for sensitive actions.",
+   "component_kinds": [
+    "ui"
+   ]
+  },
+  {
+   "id": "PRC-15",
+   "stride": "tampering",
+   "applies_to": "process",
+   "title": "Forged or poisoned messages",
+   "description": "A consumer acts on messages that were forged or altered, or deserializes untrusted payloads into objects.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L",
+   "control": "Authenticate producers, sign or validate messages against a schema, and never deserialize untrusted data into arbitrary types.",
+   "component_kinds": [
+    "worker",
+    "service"
+   ],
+   "inbound_mode": "async"
+  },
+  {
+   "id": "PRC-16",
+   "stride": "denial_of_service",
+   "applies_to": "process",
+   "title": "Poison message blocks processing",
+   "description": "A message that always fails is redelivered forever and blocks or starves the consumer.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+   "control": "Bound redeliveries, move failing messages to a dead-letter queue and alert on it.",
+   "component_kinds": [
+    "worker",
+    "service"
+   ],
+   "inbound_mode": "async"
+  },
+  {
+   "id": "DST-01",
+   "stride": "tampering",
+   "applies_to": "data_store",
+   "title": "Unauthorized modification of stored data",
+   "description": "Data can be changed outside the owning service, e.g. by operators or other services with write access.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:N/I:H/A:N",
+   "control": "Restrict write access to the owning service account, review privileged access and keep change history for critical records."
+  },
+  {
+   "id": "DST-02",
+   "stride": "information_disclosure",
+   "applies_to": "data_store",
+   "title": "Sensitive data at rest is not encrypted",
+   "description": "Disks, files or replicas holding confidential data can be read if storage media or snapshots are accessed.",
+   "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+   "control": "Encrypt confidential data at rest with managed keys, and encrypt sensitive fields at application level where needed.",
+   "min_classification": "confidential"
+  },
+  {
+   "id": "DST-03",
+   "stride": "information_disclosure",
+   "applies_to": "data_store",
+   "title": "Backups or snapshots exposed",
+   "description": "Backups, exports or snapshots of confidential data are stored or shared with weaker access control than the database.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+   "control": "Encrypt backups, restrict and audit access to them, and never make snapshots or buckets public.",
+   "component_kinds": [
+    "datastore"
+   ],
+   "min_classification": "confidential"
+  },
+  {
+   "id": "DST-04",
+   "stride": "denial_of_service",
+   "applies_to": "data_store",
+   "title": "Storage or connection exhaustion",
+   "description": "Unbounded writes, large queries or connection leaks exhaust disk, memory or the connection pool.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+   "control": "Set quotas and size limits, bound connection pools and query time, and alert on capacity before it runs out."
+  },
+  {
+   "id": "DST-05",
+   "stride": "repudiation",
+   "applies_to": "data_store",
+   "title": "No audit of access to restricted records",
+   "description": "Reads of restricted data cannot be attributed to a person or service afterwards.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:N/I:L/A:N",
+   "control": "Log access to restricted records with the principal and purpose, and protect the logs from modification.",
+   "min_classification": "restricted"
+  },
+  {
+   "id": "DST-06",
+   "stride": "information_disclosure",
+   "applies_to": "data_store",
+   "title": "Data store reachable across a trust boundary",
+   "description": "A data store accepts connections from a less trusted zone, bypassing the service that should mediate access.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "control": "Keep data stores in a private network zone, allow connections only from their owning services, and require authentication.",
+   "inbound_crossing": true
+  },
+  {
+   "id": "DST-07",
+   "stride": "tampering",
+   "applies_to": "data_store",
+   "title": "Message injection into the queue",
+   "description": "Anyone able to publish to the queue can inject messages that consumers trust.",
+   "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+   "control": "Require authenticated, authorized producers per topic or queue and validate messages in consumers.",
+   "component_kinds": [
+    "queue"
+   ]
+  },
+  {
+   "id": "DST-08",
+   "stride": "information_disclosure",
+   "applies_to": "data_store",
+   "title": "Messages readable by unauthorized consumers",
+   "description": "Consumers or operators without a need to know can subscribe to or browse queued messages.",
+   "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+   "control": "Authorize consumers per topic or queue, encrypt sensitive payloads, and limit message retention.",
+   "component_kinds": [
+    "queue"
+   ]
+  },
+  {
+   "id": "DST-09",
+   "stride": "tampering",
+   "applies_to": "data_store",
+   "title": "Cache poisoning",
+   "description": "An attacker stores a crafted value under a key that other users or requests read.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+   "control": "Derive cache keys from all inputs that vary the response, authenticate cache clients and validate cached values.",
+   "component_kinds": [
+    "cache"
+   ]
+  },
+  {
+   "id": "DST-10",
+   "stride": "information_disclosure",
+   "applies_to": "data_store",
+   "title": "Sensitive data in a shared cache",
+   "description": "Confidential values in a cache shared by several services or tenants leak across them.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N",
+   "control": "Do not cache confidential data in shared caches, or partition and encrypt it per tenant with short expiry.",
+   "component_kinds": [
+    "cache"
+   ],
+   "min_classification": "confidential"
+  },
+  {
+   "id": "EXT-01",
+   "stride": "spoofing",
+   "applies_to": "external_entity",
+   "title": "Impersonation of an external system",
+   "description": "Calls that claim to come from (or go to) the external system are not proven to be authentic.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+   "control": "Verify the external system's identity (TLS certificate validation, signed webhooks or mTLS) on every exchange."
+  },
+  {
+   "id": "EXT-02",
+   "stride": "repudiation",
+   "applies_to": "external_entity",
+   "title": "External party denies a transaction",
+   "description": "Requests initiated by the external party cannot be proven afterwards.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
+   "control": "Keep signed, timestamped records of the external party's requests and the responses sent to it.",
+   "has_outbound": true
+  },
+  {
+   "id": "FLW-01",
+   "stride": "information_disclosure",
+   "applies_to": "flow",
+   "title": "Data sent over a plaintext protocol",
+   "description": "The flow uses a protocol without transport encryption, so anyone on the network path can read it.",
+   "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+   "control": "Use TLS 1.2+ (HTTPS, AMQPS, MQTTS, LDAPS, TLS for Redis) for the flow and disable plaintext listeners.",
+   "protocols": [
+    "http",
+    "ws",
+    "ftp",
+    "telnet",
+    "smtp",
+    "amqp",
+    "mqtt",
+    "ldap",
+    "tcp",
+    "udp",
+    "redis"
+   ]
+  },
+  {
+   "id": "FLW-02",
+   "stride": "tampering",
+   "applies_to": "flow",
+   "title": "Message tampering in transit across a trust boundary",
+   "description": "Data crossing the boundary can be modified on the way when integrity is not protected end to end.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+   "control": "Protect the flow with TLS and, for messages relayed through intermediaries, sign the payload.",
+   "crosses_boundary": true
+  },
+  {
+   "id": "FLW-03",
+   "stride": "information_disclosure",
+   "applies_to": "flow",
+   "title": "Sensitive data crossing a trust boundary",
+   "description": "Confidential data leaves its trust zone and may be logged, cached or stored with weaker controls on the other side.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+   "control": "Minimize the data that crosses, mask or tokenize sensitive fields, and encrypt the flow.",
+   "crosses_boundary": true,
+   "min_classification": "confidential"
+  },
+  {
+   "id": "FLW-04",
+   "stride": "information_disclosure",
+   "applies_to": "flow",
+   "title": "Confidential data over a plaintext channel",
+   "description": "Confidential or restricted data travels without transport encryption.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+   "control": "Encrypt the channel (TLS 1.2+) before any confidential data uses it, and verify certificates.",
+   "protocols": [
+    "http",
+    "ws",
+    "ftp",
+    "telnet",
+    "smtp",
+    "amqp",
+    "mqtt",
+    "ldap",
+    "tcp",
+    "udp",
+    "redis"
+   ],
+   "min_classification": "confidential"
+  },
+  {
+   "id": "FLW-05",
+   "stride": "tampering",
+   "applies_to": "flow",
+   "title": "Replay of captured requests or messages",
+   "description": "A captured request or message across the boundary can be sent again to repeat its effect.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+   "control": "Use idempotency keys, nonces or timestamps with short validity, and reject duplicates.",
+   "crosses_boundary": true
+  },
+  {
+   "id": "FLW-06",
+   "stride": "denial_of_service",
+   "applies_to": "flow",
+   "title": "Flooding of an asynchronous channel",
+   "description": "A producer floods the channel and consumers fall behind or the broker runs out of resources.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L",
+   "control": "Apply producer quotas, bound queue length with an overflow policy, and autoscale consumers on lag.",
+   "mode": "async"
+  },
+  {
+   "id": "FLW-07",
+   "stride": "denial_of_service",
+   "applies_to": "flow",
+   "title": "Synchronous call across a boundary without a timeout",
+   "description": "A slow peer across the boundary holds the caller's connections and threads indefinitely.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+   "control": "Set connect and read timeouts shorter than the caller's deadline and fail fast with a circuit breaker.",
+   "crosses_boundary": true,
+   "mode": "sync"
+  },
+  {
+   "id": "FLW-08",
+   "stride": "information_disclosure",
+   "applies_to": "flow",
+   "title": "Data shared with an external system",
+   "description": "Data sent to an external party is outside the project's control once it leaves.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+   "control": "Send only the minimum data needed, under a data processing agreement, and record what is shared.",
+   "target_kinds": [
+    "external_entity"
+   ],
+   "min_classification": "internal"
+  },
+  {
+   "id": "FLW-09",
+   "stride": "tampering",
+   "applies_to": "flow",
+   "title": "Untrusted data from an external system",
+   "description": "Responses or callbacks from an external system are trusted without validation and can carry malicious content.",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+   "control": "Validate and sanitize everything received from external systems and verify webhook signatures.",
+   "source_kinds": [
+    "external_entity"
+   ]
+  },
+  {
+   "id": "FLW-10",
+   "stride": "information_disclosure",
+   "applies_to": "flow",
+   "title": "Sensitive data in queued messages",
+   "description": "Confidential payloads persist in the broker and in dead-letter queues beyond the time they are needed.",
+   "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+   "control": "Send references instead of sensitive payloads, or encrypt them, and limit message and dead-letter retention.",
+   "mode": "async",
+   "min_classification": "confidential"
+  }
+ ]
+}

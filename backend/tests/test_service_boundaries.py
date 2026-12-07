@@ -287,6 +287,7 @@ def _protocol_methods(protocol: type) -> list[str]:
         "tianzhou_agent_platform.aina.builtin:BuiltinToolStore",
         "tianzhou_agent_platform.aina.package.bundled:InstallationLookup",
         "tianzhou_agent_platform.aina.package.bundled:AinaListing",
+        "tianzhou_agent_platform.aina.package.bundled:BundledRegistry",
         "tianzhou_agent_platform.core.capability_discovery:AinaGraphSource",
         "tianzhou_agent_platform.services.platform_tools:PlatformToolStore",
         "tianzhou_agent_platform.services.agent_integration.executor:ExecutorStore",
@@ -440,6 +441,7 @@ PROTOCOL_CONSUMERS: dict[str, tuple[str, ...]] = {
     "aina/package/bundled.py": (
         "tianzhou_agent_platform.aina.package.bundled:InstallationLookup",
         "tianzhou_agent_platform.aina.package.bundled:AinaListing",
+        "tianzhou_agent_platform.aina.package.bundled:BundledRegistry",
     ),
     "aina/package/devhost.py": (
         "tianzhou_agent_platform.aina.package.service:PackageRegistry",

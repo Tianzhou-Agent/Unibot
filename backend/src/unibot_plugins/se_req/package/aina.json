@@ -1,0 +1,92 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.req",
+    "version": "0.1.0",
+    "name": "Requirements Analyst",
+    "description": "Software requirements engineering for a project: create the project charter, capture functional and non-functional requirements with acceptance criteria, lint them (EARS, vague words, measurability), find duplicates, classify NFRs by ISO 25010, prioritize with WSJF and MoSCoW, freeze and diff baselines, and import change requests. Not for DFX design, SLOs or failure modes (use unibot.se.dfx), and not for release gates, versions or changelogs (use unibot.se.rel).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "需求分析助手",
+        "description": "软件项目需求工程：创建项目章程，采集功能与非功能需求及验收标准，检查需求质量（EARS、模糊用词、可度量性），查重，按 ISO 25010 分类非功能需求，用 WSJF 与 MoSCoW 排优先级，冻结并比较基线，导入变更请求。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.req/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "init_project": { "effect": "write", "visibility": ["model"] },
+      "get_project": { "effect": "read", "visibility": ["model"] },
+      "add_requirement": { "effect": "write", "visibility": ["model"] },
+      "update_requirement": { "effect": "write", "visibility": ["model"] },
+      "list_requirements": { "effect": "read", "visibility": ["model"] },
+      "lint_requirements": { "effect": "read", "visibility": ["model"] },
+      "find_duplicate_requirements": { "effect": "read", "visibility": ["model"] },
+      "classify_nfrs": { "effect": "read", "visibility": ["model"] },
+      "prioritize_requirements": { "effect": "write", "visibility": ["model"] },
+      "baseline_requirements": { "effect": "write", "visibility": ["model"] },
+      "diff_baselines": { "effect": "read", "visibility": ["model"] },
+      "import_change_requests": { "effect": "write", "visibility": ["model"] },
+      "delete_requirement": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "elicit-requirements",
+      "name": "Elicit requirements",
+      "description": "Use when the user wants to start a software project or capture, refine or check its functional and non-functional requirements and acceptance criteria.",
+      "path": "skills/elicit-requirements",
+      "tools": [
+        "init_project",
+        "get_project",
+        "add_requirement",
+        "update_requirement",
+        "list_requirements",
+        "lint_requirements",
+        "find_duplicate_requirements",
+        "classify_nfrs"
+      ]
+    },
+    {
+      "id": "requirements-baseline",
+      "name": "Prioritize and baseline requirements",
+      "description": "Use when the user wants to prioritize requirements (WSJF, MoSCoW), freeze them as a baseline for a release or sprint, or compare baselines.",
+      "path": "skills/requirements-baseline",
+      "tools": [
+        "list_requirements",
+        "lint_requirements",
+        "prioritize_requirements",
+        "baseline_requirements",
+        "diff_baselines"
+      ]
+    },
+    {
+      "id": "change-request-intake",
+      "name": "Change request intake",
+      "description": "Use when the user wants to bring change requests or feedback into the requirements, review their impact on a baseline, or retire requirements.",
+      "path": "skills/change-request-intake",
+      "tools": [
+        "import_change_requests",
+        "list_requirements",
+        "update_requirement",
+        "lint_requirements",
+        "diff_baselines",
+        "delete_requirement"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read the project's requirements and the other SE stages' documents under se/<project>/." },
+    { "scope": "documents.write", "reason": "Save the project charter, requirements and baselines under se/<project>/." }
+  ]
+}

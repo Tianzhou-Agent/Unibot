@@ -1,0 +1,80 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.plan",
+    "version": "0.1.0",
+    "name": "Delivery Planner",
+    "description": "Delivery planning for a software project: derive the work breakdown from the architecture components, API operations and DFX items, estimate tasks with PERT three-point estimates, schedule them with the Critical Path Method, plan capacity-constrained sprints, keep a risk register fed by failure modes and open threats, define milestones, publish the milestone gate and render a Gantt chart. Not for requirements or acceptance criteria (use unibot.se.req), components or design decisions (use unibot.se.arch), reliability analysis or failure modes (use unibot.se.dfx), threat modeling (use unibot.se.sec), or release decisions and changelogs (use unibot.se.rel).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "研发计划助手",
+        "description": "软件项目的交付计划：从架构组件、接口操作和 DFX 条目分解工作，用 PERT 三点估算工时，用关键路径法排期，按团队容量规划迭代，维护由失效模式和未缓解威胁导入的风险登记册，定义里程碑，发布里程碑门禁并生成甘特图。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.plan/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "generate_wbs": { "effect": "write", "visibility": ["model"] },
+      "add_task": { "effect": "write", "visibility": ["model"] },
+      "estimate_pert": { "effect": "read", "visibility": ["model"] },
+      "compute_critical_path": { "effect": "read", "visibility": ["model"] },
+      "plan_sprints": { "effect": "write", "visibility": ["model"] },
+      "import_upstream_risks": { "effect": "write", "visibility": ["model"] },
+      "add_risk": { "effect": "write", "visibility": ["model"] },
+      "risk_heatmap": { "effect": "read", "visibility": ["model"] },
+      "define_milestone": { "effect": "write", "visibility": ["model"] },
+      "evaluate_milestones": { "effect": "read", "visibility": ["model"] },
+      "list_plan": { "effect": "read", "visibility": ["model"] },
+      "render_gantt": { "effect": "write", "visibility": ["model"] },
+      "delete_task": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "delivery-planning",
+      "name": "Delivery planning",
+      "description": "Use when the user wants a delivery plan: break the design into tasks, estimate them with PERT, find the critical path, plan sprints for the team capacity, set milestones, track progress and draw a Gantt chart.",
+      "path": "skills/delivery-planning",
+      "tools": [
+        "generate_wbs",
+        "add_task",
+        "estimate_pert",
+        "compute_critical_path",
+        "plan_sprints",
+        "define_milestone",
+        "evaluate_milestones",
+        "list_plan",
+        "render_gantt",
+        "delete_task"
+      ]
+    },
+    {
+      "id": "risk-management",
+      "name": "Risk management",
+      "description": "Use when the user wants to manage delivery risks: import failure modes and open threats as risks, score probability and impact, plan mitigations, read the risk heatmap and clear critical risks from the milestone gate.",
+      "path": "skills/risk-management",
+      "tools": [
+        "import_upstream_risks",
+        "add_risk",
+        "risk_heatmap",
+        "evaluate_milestones",
+        "list_plan"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read the project's requirements, architecture, API specs, DFX analysis, threat model and plan under se/<project>/." },
+    { "scope": "documents.write", "reason": "Save the delivery plan and Gantt chart under se/<project>/plan/." }
+  ]
+}

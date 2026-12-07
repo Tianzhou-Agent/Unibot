@@ -19,8 +19,15 @@ def validate_schema(schema: dict[str, Any], *, label: str) -> None:
         raise AgentError("INVALID_REQUEST", f"{label} must be a JSON object")
 
     schema_type = schema.get("type")
-    if schema_type is not None and schema_type not in _JSON_TYPES:
-        raise AgentError("INVALID_REQUEST", f"{label}.type is not supported: {schema_type!r}")
+    if schema_type is not None:
+        # JSON Schema allows a list of types, e.g. ["string", "null"] for a nullable string.
+        types = schema_type if isinstance(schema_type, list) else [schema_type]
+        if (
+            not types
+            or any(not isinstance(item, str) or item not in _JSON_TYPES for item in types)
+            or len(set(types)) != len(types)
+        ):
+            raise AgentError("INVALID_REQUEST", f"{label}.type is not supported: {schema_type!r}")
 
     enum = schema.get("enum")
     if enum is not None and not isinstance(enum, list):
@@ -76,18 +83,10 @@ def validate_schema(schema: dict[str, Any], *, label: str) -> None:
 
 def validate_value(value: Any, schema: dict[str, Any], *, label: str) -> None:
     schema_type = schema.get("type")
-    valid = {
-        "object": isinstance(value, dict),
-        "array": isinstance(value, list),
-        "string": isinstance(value, str),
-        "number": isinstance(value, (int, float)) and not isinstance(value, bool),
-        "integer": isinstance(value, int) and not isinstance(value, bool),
-        "boolean": isinstance(value, bool),
-        "null": value is None,
-        None: True,
-    }.get(schema_type, True)
-    if not valid:
-        raise AgentError("INVALID_REQUEST", f"{label} must be of type {schema_type}")
+    types = schema_type if isinstance(schema_type, list) else [schema_type]
+    if not any(_has_type(value, item) for item in types):
+        expected = " or ".join(str(item) for item in types)
+        raise AgentError("INVALID_REQUEST", f"{label} must be of type {expected}")
 
     if "enum" in schema and value not in schema["enum"]:
         raise AgentError("INVALID_REQUEST", f"{label} is not one of the allowed values")
@@ -127,6 +126,25 @@ def validate_value(value: Any, schema: dict[str, Any], *, label: str) -> None:
         if isinstance(schema.get("items"), dict):
             for index, item in enumerate(value):
                 validate_value(item, schema["items"], label=f"{label}[{index}]")
+
+
+def _has_type(value: Any, schema_type: Any) -> bool:
+    """Whether ``value`` is of one JSON Schema type; no type, or a type outside the subset, accepts any value."""
+    if schema_type == "object":
+        return isinstance(value, dict)
+    if schema_type == "array":
+        return isinstance(value, list)
+    if schema_type == "string":
+        return isinstance(value, str)
+    if schema_type == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if schema_type == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if schema_type == "boolean":
+        return isinstance(value, bool)
+    if schema_type == "null":
+        return value is None
+    return True
 
 
 def _validate_bound_order(schema: dict[str, Any], lower: str, upper: str, label: str) -> None:

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.code",
+    "version": "0.1.0",
+    "name": "Code Quality Reviewer",
+    "description": "Code review and quality gating for a project: analyze Python source for cyclomatic complexity, nesting, Halstead volume and the Maintainability Index, check imports against the architecture's layers, scan for hard-coded secrets with strict redaction, find technical debt markers, track review findings with owners and resolutions, configure thresholds, publish the code quality gate and write the review report. Source comes inline, from a document or from an attached file and is never stored. Not for architecture components or layer rules (use unibot.se.arch), threat modeling or security requirements (use unibot.se.sec), test design or execution (use unibot.se.test), or release decisions (use unibot.se.rel).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "代码质量评审助手",
+        "description": "软件项目的代码评审与质量门禁：分析 Python 源码的圈复杂度、嵌套深度、Halstead 体积和可维护性指数，按架构分层检查导入依赖，扫描硬编码密钥并严格脱敏，查找技术债标记，跟踪评审问题及其处理，配置阈值，发布代码质量门禁并生成评审报告。源码可内联、来自文档或附件，且从不保存。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.code/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "register_artifact": { "effect": "write", "visibility": ["model"] },
+      "analyze_python_complexity": { "effect": "write", "visibility": ["model"] },
+      "check_arch_layer_imports": { "effect": "write", "visibility": ["model"] },
+      "scan_secrets": { "effect": "write", "visibility": ["model"] },
+      "scan_tech_debt": { "effect": "write", "visibility": ["model"] },
+      "add_review_finding": { "effect": "write", "visibility": ["model"] },
+      "resolve_finding": { "effect": "write", "visibility": ["model"] },
+      "set_quality_thresholds": { "effect": "write", "visibility": ["model"] },
+      "evaluate_quality_gate": { "effect": "read", "visibility": ["model"] },
+      "list_findings": { "effect": "read", "visibility": ["model"] },
+      "export_review_report": { "effect": "write", "visibility": ["model"] },
+      "delete_finding": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "code-review",
+      "name": "Code review",
+      "description": "Use when the user wants code reviewed: complexity and maintainability metrics, imports that break the architecture layers, hard-coded secrets, technical debt, and review findings recorded with their location and severity.",
+      "path": "skills/code-review",
+      "tools": [
+        "register_artifact",
+        "analyze_python_complexity",
+        "check_arch_layer_imports",
+        "scan_secrets",
+        "scan_tech_debt",
+        "add_review_finding",
+        "list_findings",
+        "delete_finding"
+      ]
+    },
+    {
+      "id": "quality-gate",
+      "name": "Quality gate",
+      "description": "Use when the user wants to pass the code quality gate for a release: set thresholds, resolve or accept findings with a rationale, re-analyze fixed code, check the gate verdict and export the review report.",
+      "path": "skills/quality-gate",
+      "tools": [
+        "set_quality_thresholds",
+        "resolve_finding",
+        "evaluate_quality_gate",
+        "list_findings",
+        "analyze_python_complexity",
+        "scan_secrets",
+        "export_review_report"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read source documents the user names, the project's architecture, requirements and code review under se/<project>/." },
+    { "scope": "documents.write", "reason": "Save the code review (metrics, digests and redacted findings, never source) under se/<project>/code/." }
+  ]
+}
