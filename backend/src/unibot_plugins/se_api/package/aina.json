@@ -1,0 +1,82 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.api",
+    "version": "0.1.0",
+    "name": "API Contract Designer",
+    "description": "API contract design for a project: write OpenAPI 3.1.0 specs (operations, parameters, request and response schemas, security), lint them with deterministic style and structure rules, validate examples against their JSON Schemas, freeze immutable version snapshots, diff versions into breaking changes and additions with the semver bump, check that operations trace to requirements, deprecate and export contracts. Not for architecture components or decisions (use unibot.se.arch), threat models or security review (use unibot.se.sec), test cases (use unibot.se.test), implementation code (use unibot.se.code), or product releases and changelogs (use unibot.se.rel).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "接口契约设计助手",
+        "description": "软件项目的接口契约设计：编写 OpenAPI 3.1.0 规范（操作、参数、请求与响应模式、安全方案），用确定性的风格与结构规则检查规范，按 JSON Schema 校验示例，冻结不可变的版本快照，对比版本得出破坏性变更、新增项与语义化版本升级建议，检查接口与需求的追溯关系，并废弃与导出契约。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.api/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "init_api_spec": { "effect": "write", "visibility": ["model"] },
+      "add_endpoint": { "effect": "write", "visibility": ["model"] },
+      "define_schema": { "effect": "write", "visibility": ["model"] },
+      "list_endpoints": { "effect": "read", "visibility": ["model"] },
+      "lint_api_spec": { "effect": "read", "visibility": ["model"] },
+      "validate_examples": { "effect": "read", "visibility": ["model"] },
+      "snapshot_api_version": { "effect": "write", "visibility": ["model"] },
+      "diff_api_specs": { "effect": "read", "visibility": ["model"] },
+      "check_requirement_coverage": { "effect": "read", "visibility": ["model"] },
+      "deprecate_endpoint": { "effect": "write", "visibility": ["model"] },
+      "export_openapi_json": { "effect": "read", "visibility": ["model"] },
+      "list_api_specs": { "effect": "read", "visibility": ["model"] },
+      "delete_endpoint": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "design-api-contract",
+      "name": "Design an API contract",
+      "description": "Use when the user wants to design or write an HTTP API contract: OpenAPI spec, operations, schemas, examples, security, lint findings, and requirement traceability.",
+      "path": "skills/design-api-contract",
+      "tools": [
+        "init_api_spec",
+        "add_endpoint",
+        "define_schema",
+        "list_endpoints",
+        "lint_api_spec",
+        "validate_examples",
+        "check_requirement_coverage",
+        "export_openapi_json",
+        "list_api_specs"
+      ]
+    },
+    {
+      "id": "api-change-review",
+      "name": "API change review",
+      "description": "Use when the user wants to version, compare or retire an API: freeze a version snapshot, find breaking changes and the semver bump, deprecate or remove operations.",
+      "path": "skills/api-change-review",
+      "tools": [
+        "snapshot_api_version",
+        "diff_api_specs",
+        "deprecate_endpoint",
+        "delete_endpoint",
+        "list_endpoints",
+        "list_api_specs",
+        "lint_api_spec",
+        "export_openapi_json"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read the project's requirements, DFX items, architecture and API specs under se/<project>/." },
+    { "scope": "documents.write", "reason": "Save API specs and version snapshots under se/<project>/api/." }
+  ]
+}

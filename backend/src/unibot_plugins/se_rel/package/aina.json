@@ -1,0 +1,77 @@
+{
+  "$schema": "https://unibot.example/schemas/aina/2.0/aina.schema.json",
+  "protocol_version": "2.0",
+
+  "aina": {
+    "id": "unibot.se.rel",
+    "version": "0.1.0",
+    "name": "Release Manager",
+    "description": "Release management of a software project: create release candidates with their scope, compute the semantic version bump from evidence, write Keep a Changelog entries, evaluate and record the release gate from the DFX, test, security, code and plan evidence (missing evidence is unknown, never a pass), waive single checks with an approver, plan canary rollouts and rollbacks, and record go/no-go decisions. Not for capturing requirements (use unibot.se.req), and not for DFX design, SLOs or failure modes (use unibot.se.dfx).",
+    "publisher": { "id": "unibot", "name": "Superbot" },
+    "icon": "assets/icon.svg",
+    "locales": {
+      "zh-CN": {
+        "name": "发布管理助手",
+        "description": "软件项目的发布管理：创建发布候选及其范围，依据证据计算语义化版本号，生成 Keep a Changelog 变更日志，基于 DFX、测试、安全、代码与计划证据评估并记录发布门禁（缺失证据视为未知而非通过），经审批人豁免单项检查，规划金丝雀发布与回滚，并记录 Go/No-Go 决策。"
+      }
+    }
+  },
+
+  "tools": {
+    "mcp": {
+      "url": "https://bundled.unibot.invalid/unibot.se.rel/mcp",
+      "auth": { "type": "none" }
+    },
+    "expose": {
+      "create_release": { "effect": "write", "visibility": ["model"] },
+      "compute_version_bump": { "effect": "read", "visibility": ["model"] },
+      "generate_changelog": { "effect": "write", "visibility": ["model"] },
+      "evaluate_release_gate": { "effect": "read", "visibility": ["model"] },
+      "record_gate_result": { "effect": "write", "visibility": ["model"] },
+      "plan_rollout": { "effect": "write", "visibility": ["model"] },
+      "create_rollback_plan": { "effect": "write", "visibility": ["model"] },
+      "record_go_no_go": { "effect": "write", "visibility": ["model"] },
+      "list_releases": { "effect": "read", "visibility": ["model"] },
+      "get_release": { "effect": "read", "visibility": ["model"] },
+      "override_gate": { "effect": "destructive", "visibility": ["model"] },
+      "cancel_release": { "effect": "destructive", "visibility": ["model"] }
+    }
+  },
+
+  "skills": [
+    {
+      "id": "release-readiness",
+      "name": "Release readiness",
+      "description": "Use when the user asks whether a release is ready to ship: evaluate the release gate from the stages' evidence, handle blockers and waivers, and record the go/no-go decision.",
+      "path": "skills/release-readiness",
+      "tools": [
+        "list_releases",
+        "get_release",
+        "evaluate_release_gate",
+        "record_gate_result",
+        "override_gate",
+        "record_go_no_go"
+      ]
+    },
+    {
+      "id": "cut-release",
+      "name": "Cut a release",
+      "description": "Use when the user wants to prepare a new release: choose the version, create the release candidate, write the changelog, and plan the rollout and rollback.",
+      "path": "skills/cut-release",
+      "tools": [
+        "compute_version_bump",
+        "create_release",
+        "generate_changelog",
+        "plan_rollout",
+        "create_rollback_plan",
+        "get_release",
+        "cancel_release"
+      ]
+    }
+  ],
+
+  "permissions": [
+    { "scope": "documents.read", "reason": "Read the release records and the evidence of every SE stage under se/<project>/." },
+    { "scope": "documents.write", "reason": "Save release records and the changelog under se/<project>/release/." }
+  ]
+}

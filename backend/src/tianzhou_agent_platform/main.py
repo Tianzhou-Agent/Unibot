@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from typing import Any, AsyncIterator, Awaitable, cast
 from uuid import uuid4
 
@@ -19,6 +19,7 @@ from tianzhou_agent_platform.aina.document.service import DocumentService
 from tianzhou_agent_platform.aina.document.task_service import DocumentEditTaskService, DocumentEditWorker
 from tianzhou_agent_platform.aina.package.canvas_calls import CanvasCallBroker
 from tianzhou_agent_platform.aina.package.canvas_host import HeadlessCanvasHost
+from tianzhou_agent_platform.aina.package.bundled import register_bundled
 from tianzhou_agent_platform.core.client_preferences import LOCALE_HEADER, TIMEZONE_HEADER, remember_client_preferences
 from tianzhou_agent_platform.aina.package.mcp_client import McpToolClient
 from tianzhou_agent_platform.aina.package.service import AinaPackageService
@@ -305,6 +306,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(lifespan_app: FastAPI) -> AsyncIterator[None]:
+        bundled = AsyncExitStack()
         try:
             if storage_stores is not None and storage_settings is not None:
                 await ensure_schema(storage_stores.mysql.engine)
@@ -325,6 +327,17 @@ def create_app(
             await ensure_builtin_ainas(
                 resolved_repository,
                 document_enabled=resolved_document_service is not None,
+            )
+            # Bundled first-party AINAs; their servers reach the Host API in process, through this app.
+            await bundled.enter_async_context(
+                register_bundled(
+                    aina_packages,
+                    resolved_repository,
+                    lifespan_app,
+                    selection=resolved_settings.bundled_ainas,
+                    documents_enabled=resolved_document_service is not None,
+                    api_base=f"http://unibot{HOST_API_PREFIX}",
+                )
             )
             scheduler_task = asyncio.create_task(scheduler.run())
             lifespan_app.state.background_tasks.add(scheduler_task)
@@ -351,6 +364,7 @@ def create_app(
             background_tasks = cast(set[asyncio.Task[Any]], lifespan_app.state.background_tasks)
             if background_tasks:
                 await asyncio.gather(*background_tasks, return_exceptions=True)
+            await bundled.aclose()
             if canvas_host is not None:
                 await canvas_host.aclose()
             # Stop new records, flush the Redis producer, then stop the consumer.

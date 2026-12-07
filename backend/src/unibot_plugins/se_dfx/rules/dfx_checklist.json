@@ -1,0 +1,559 @@
+{
+ "version": 1,
+ "component_types": [
+  "service",
+  "gateway",
+  "database",
+  "queue",
+  "cache",
+  "frontend",
+  "batch"
+ ],
+ "checks": [
+  {
+   "id": "RLB-01",
+   "dimension": "reliability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway",
+    "batch",
+    "frontend"
+   ],
+   "title": "Timeouts on outbound calls",
+   "check": "Every network call to a dependency has an explicit timeout shorter than the caller's own deadline."
+  },
+  {
+   "id": "RLB-02",
+   "dimension": "reliability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway",
+    "batch"
+   ],
+   "title": "Bounded retries with backoff",
+   "check": "Retries are bounded, use exponential backoff with jitter, and apply only to idempotent operations."
+  },
+  {
+   "id": "RLB-03",
+   "dimension": "reliability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "gateway"
+   ],
+   "title": "Circuit breakers",
+   "check": "A circuit breaker or bulkhead isolates each critical dependency so its failure cannot exhaust threads or connections."
+  },
+  {
+   "id": "RLB-04",
+   "dimension": "reliability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "queue",
+    "batch"
+   ],
+   "title": "Idempotent writes",
+   "check": "Write APIs and message consumers use idempotency keys so retries and redeliveries never duplicate effects."
+  },
+  {
+   "id": "RLB-05",
+   "dimension": "reliability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "frontend"
+   ],
+   "title": "Graceful degradation",
+   "check": "Each non-critical dependency has a documented fallback (cached data, reduced feature) that is tested."
+  },
+  {
+   "id": "RLB-06",
+   "dimension": "reliability",
+   "severity": "high",
+   "component_types": [
+    "database",
+    "queue"
+   ],
+   "title": "Tested backups",
+   "check": "Backups are automated and encrypted, and a restore is tested at least quarterly against the RPO."
+  },
+  {
+   "id": "AVL-01",
+   "dimension": "availability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "database",
+    "queue",
+    "cache",
+    "gateway"
+   ],
+   "title": "No single point of failure",
+   "check": "At least N+1 instances run across two or more failure domains (zones or hosts)."
+  },
+  {
+   "id": "AVL-02",
+   "dimension": "availability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway"
+   ],
+   "title": "Liveness and readiness probes",
+   "check": "Liveness and readiness health checks are separate; readiness covers critical dependencies."
+  },
+  {
+   "id": "AVL-03",
+   "dimension": "availability",
+   "severity": "high",
+   "component_types": [
+    "database",
+    "queue",
+    "cache"
+   ],
+   "title": "Automated failover",
+   "check": "Stateful stores fail over automatically and the failover time is measured against the RTO."
+  },
+  {
+   "id": "AVL-04",
+   "dimension": "availability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway",
+    "frontend"
+   ],
+   "title": "Zero-downtime deployment",
+   "check": "Deployments are rolling, blue-green or canary with connection draining; no maintenance window is needed."
+  },
+  {
+   "id": "AVL-05",
+   "dimension": "availability",
+   "severity": "medium",
+   "component_types": [
+    "any"
+   ],
+   "title": "RTO and RPO agreed",
+   "check": "Recovery time and recovery point objectives are defined and agreed with the business owner."
+  },
+  {
+   "id": "AVL-06",
+   "dimension": "availability",
+   "severity": "medium",
+   "component_types": [
+    "service"
+   ],
+   "title": "Composite availability meets the SLO",
+   "check": "The availability of all hard dependencies is known and their composite availability meets the SLO."
+  },
+  {
+   "id": "PRF-01",
+   "dimension": "performance",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway",
+    "frontend"
+   ],
+   "title": "Latency budget",
+   "check": "p95 and p99 latency targets are defined per API and allocated across downstream calls."
+  },
+  {
+   "id": "PRF-02",
+   "dimension": "performance",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway",
+    "database"
+   ],
+   "title": "Load tested at peak",
+   "check": "A load test at expected peak and at 2x peak ran before release and its results are recorded."
+  },
+  {
+   "id": "PRF-03",
+   "dimension": "performance",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "database"
+   ],
+   "title": "Efficient queries",
+   "check": "There are no N+1 queries; hot queries use indexes verified with query plans."
+  },
+  {
+   "id": "PRF-04",
+   "dimension": "performance",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "cache"
+   ],
+   "title": "Caching strategy",
+   "check": "Read-heavy paths have a cache with an explicit TTL and invalidation rule."
+  },
+  {
+   "id": "PRF-05",
+   "dimension": "performance",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "gateway",
+    "frontend"
+   ],
+   "title": "Bounded payloads",
+   "check": "List APIs paginate, payload sizes are limited, and responses are compressed."
+  },
+  {
+   "id": "PRF-06",
+   "dimension": "performance",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "batch",
+    "database"
+   ],
+   "title": "Sized resource pools",
+   "check": "CPU and memory limits, connection pools and thread pools are set and sized from measurements."
+  },
+  {
+   "id": "SCL-01",
+   "dimension": "scalability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway"
+   ],
+   "title": "Stateless instances",
+   "check": "Instances keep no local session state, so the component scales horizontally."
+  },
+  {
+   "id": "SCL-02",
+   "dimension": "scalability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "batch",
+    "queue"
+   ],
+   "title": "Autoscaling",
+   "check": "Autoscaling uses a load metric with tested minimum and maximum bounds."
+  },
+  {
+   "id": "SCL-03",
+   "dimension": "scalability",
+   "severity": "high",
+   "component_types": [
+    "any"
+   ],
+   "title": "Capacity plan with headroom",
+   "check": "A capacity plan sizes peak load with N+1 headroom and projects growth over the planning horizon."
+  },
+  {
+   "id": "SCL-04",
+   "dimension": "scalability",
+   "severity": "medium",
+   "component_types": [
+    "database",
+    "queue",
+    "cache"
+   ],
+   "title": "Partitioning strategy",
+   "check": "Stores expected to outgrow one node have a partitioning or sharding strategy."
+  },
+  {
+   "id": "SCL-05",
+   "dimension": "scalability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "queue",
+    "gateway"
+   ],
+   "title": "Backpressure",
+   "check": "Bounded queues and rate limits protect the component from overload instead of failing all requests."
+  },
+  {
+   "id": "SCL-06",
+   "dimension": "scalability",
+   "severity": "low",
+   "component_types": [
+    "any"
+   ],
+   "title": "Known external limits",
+   "check": "Rate limits and quotas of external dependencies and cloud accounts are known and monitored."
+  },
+  {
+   "id": "OBS-01",
+   "dimension": "observability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway",
+    "batch",
+    "frontend"
+   ],
+   "title": "Correlated structured logs",
+   "check": "Logs are structured and carry a correlation or trace id on every request."
+  },
+  {
+   "id": "OBS-02",
+   "dimension": "observability",
+   "severity": "high",
+   "component_types": [
+    "any"
+   ],
+   "title": "Golden signal metrics",
+   "check": "RED metrics (rate, errors, duration) and USE metrics (utilization, saturation, errors) are exported."
+  },
+  {
+   "id": "OBS-03",
+   "dimension": "observability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "gateway"
+   ],
+   "title": "Distributed tracing",
+   "check": "Traces propagate across service boundaries with sampling configured."
+  },
+  {
+   "id": "OBS-04",
+   "dimension": "observability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway"
+   ],
+   "title": "SLO burn-rate alerts",
+   "check": "Alerts fire on multi-window SLO burn rates and each alert links to a runbook."
+  },
+  {
+   "id": "OBS-05",
+   "dimension": "observability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "frontend"
+   ],
+   "title": "Journey dashboards",
+   "check": "Each critical user journey has a dashboard of its golden signals."
+  },
+  {
+   "id": "OBS-06",
+   "dimension": "observability",
+   "severity": "medium",
+   "component_types": [
+    "any"
+   ],
+   "title": "Safe log content",
+   "check": "Logs contain no secrets or personal data, and log retention is defined."
+  },
+  {
+   "id": "MNT-01",
+   "dimension": "maintainability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "frontend",
+    "batch"
+   ],
+   "title": "Clear module boundaries",
+   "check": "Module boundaries and dependency directions are documented, with no cyclic dependencies."
+  },
+  {
+   "id": "MNT-02",
+   "dimension": "maintainability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "frontend",
+    "batch"
+   ],
+   "title": "Static analysis in CI",
+   "check": "Linters, type checks and formatting run in CI and block new high-severity findings."
+  },
+  {
+   "id": "MNT-03",
+   "dimension": "maintainability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "batch",
+    "gateway"
+   ],
+   "title": "Externalized configuration",
+   "check": "Configuration is external, validated at startup, and holds no environment-specific values in code."
+  },
+  {
+   "id": "MNT-04",
+   "dimension": "maintainability",
+   "severity": "low",
+   "component_types": [
+    "service",
+    "frontend"
+   ],
+   "title": "Managed feature flags",
+   "check": "Feature flags for risky changes have an owner and a removal date."
+  },
+  {
+   "id": "MNT-05",
+   "dimension": "maintainability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway"
+   ],
+   "title": "Versioned public API",
+   "check": "The public API is versioned with a deprecation policy, and CI detects breaking changes."
+  },
+  {
+   "id": "MNT-06",
+   "dimension": "maintainability",
+   "severity": "medium",
+   "component_types": [
+    "any"
+   ],
+   "title": "Runbooks",
+   "check": "Runbooks exist for routine operations and for the known failure modes."
+  },
+  {
+   "id": "TST-01",
+   "dimension": "testability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "frontend",
+    "batch"
+   ],
+   "title": "Unit test coverage",
+   "check": "Business logic meets the agreed unit test coverage threshold (for example 80% of lines)."
+  },
+  {
+   "id": "TST-02",
+   "dimension": "testability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway"
+   ],
+   "title": "Contract tests",
+   "check": "Contract tests cover the API between the component and each of its consumers and providers."
+  },
+  {
+   "id": "TST-03",
+   "dimension": "testability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "batch"
+   ],
+   "title": "Hermetic tests",
+   "check": "Dependencies can be replaced by fakes or test containers, so tests run without shared environments."
+  },
+  {
+   "id": "TST-04",
+   "dimension": "testability",
+   "severity": "high",
+   "component_types": [
+    "any"
+   ],
+   "title": "Acceptance criteria automated",
+   "check": "Every requirement's acceptance criteria map to at least one automated test."
+  },
+  {
+   "id": "TST-05",
+   "dimension": "testability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "database",
+    "queue"
+   ],
+   "title": "Fault injection",
+   "check": "Fault-injection tests cover the top failure modes, such as timeouts and a dependency being down."
+  },
+  {
+   "id": "TST-06",
+   "dimension": "testability",
+   "severity": "low",
+   "component_types": [
+    "service",
+    "database",
+    "batch"
+   ],
+   "title": "Deterministic test data",
+   "check": "Test data is seeded and isolated; tests share no mutable state."
+  },
+  {
+   "id": "DPL-01",
+   "dimension": "deployability",
+   "severity": "high",
+   "component_types": [
+    "any"
+   ],
+   "title": "Automated pipeline",
+   "check": "Build and deployment are fully automated and artifacts are immutable, identified by digest."
+  },
+  {
+   "id": "DPL-02",
+   "dimension": "deployability",
+   "severity": "medium",
+   "component_types": [
+    "any"
+   ],
+   "title": "Infrastructure as code",
+   "check": "Infrastructure and configuration are code that is reviewed and versioned."
+  },
+  {
+   "id": "DPL-03",
+   "dimension": "deployability",
+   "severity": "high",
+   "component_types": [
+    "database",
+    "service"
+   ],
+   "title": "Compatible migrations",
+   "check": "Schema migrations are backward compatible (expand and contract) and run before the code that needs them."
+  },
+  {
+   "id": "DPL-04",
+   "dimension": "deployability",
+   "severity": "high",
+   "component_types": [
+    "service",
+    "gateway",
+    "frontend"
+   ],
+   "title": "Tested rollback",
+   "check": "Rollback to the previous version is automated, tested, and completes within the RTO."
+  },
+  {
+   "id": "DPL-05",
+   "dimension": "deployability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "gateway",
+    "frontend"
+   ],
+   "title": "Progressive delivery",
+   "check": "Releases go out as canaries or in stages, with an automatic abort on SLO burn."
+  },
+  {
+   "id": "DPL-06",
+   "dimension": "deployability",
+   "severity": "medium",
+   "component_types": [
+    "service",
+    "frontend",
+    "gateway"
+   ],
+   "title": "Post-deploy smoke tests",
+   "check": "Smoke tests verify the critical user journeys right after each deployment."
+  }
+ ]
+}

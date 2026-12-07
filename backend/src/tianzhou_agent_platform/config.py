@@ -268,6 +268,14 @@ class AgentSettings(BaseSettings):
             "conversation, so runs keep working after the user leaves."
         ),
     )
+    bundled_ainas: str = Field(
+        default="all",
+        validation_alias=AliasChoices("UNIBOT_BUNDLED_AINAS", "bundled_ainas"),
+        description=(
+            "The first-party AINAs bundled with Superbot to register at startup: 'all', 'none' (or empty), "
+            "or comma-separated AINA ids such as 'unibot.se.req,unibot.se.dfx'. They need Documents."
+        ),
+    )
     github_oauth_client_id: str | None = Field(
         default=None,
         validation_alias=AliasChoices("UNIBOT_GITHUB_CLIENT_ID", "github_oauth_client_id"),

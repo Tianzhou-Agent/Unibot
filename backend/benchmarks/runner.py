@@ -98,7 +98,7 @@ async def run_trial(
         async with httpx.AsyncClient(transport=httpx.MockTransport(world.handle)) as connectors:
             app = create_app(
                 settings=isolated_settings, repository=repository, llm=model,
-                capability_http_client=connectors, vision_http_client=connectors, document_service=documents,
+                capability_http_client=connectors, document_service=documents,
                 sandbox_service=create_sandbox_service(isolated_settings, repository, enforce_isolation=True),
             )
             async with app.router.lifespan_context(app), httpx.AsyncClient(
@@ -148,9 +148,9 @@ async def run_trial(
                 finally:
                     record["duration_ms"] = (perf_counter() - start) * 1000
                     # Runtime failures can occur before /chat returns a trace ID. Retain those runs as well.
-                    for conversation in await repository.list_conversations(**ACTOR):
-                        for trace in await repository.list_conversation_traces(conversation.id):
-                            trace_ids.add(trace.trace_id)
+                    # The trial's repository is fresh, so the actor's traces are those of this trial's turns.
+                    for trace in await repository.list_traces(**ACTOR):
+                        trace_ids.add(trace.trace_id)
                     record["traces"] = [
                         (await repository.get_trace(trace_id)).model_dump(mode="json") for trace_id in sorted(trace_ids)
                     ]
